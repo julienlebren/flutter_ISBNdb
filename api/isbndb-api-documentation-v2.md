@@ -1,11 +1,11 @@
-# ISBNdb API Documentation v2 (OpenAPI 2.9.1)
+# ISBNdb API Documentation v2 (2.9.2)
 
 Source: `https://api2.isbndb.com/doc.json` (OpenAPI 3.0.0)
 
 ## API metadata
 
 - Title: `ISBNdb API Documentation v2`
-- Version: `2.9.1`
+- Version: `2.9.2`
 - Server: `https://api2.isbndb.com`
 - Security: `ApiKeyAuth` (`Authorization` header)
 
@@ -49,10 +49,18 @@ Clients should accept unknown response fields because minor releases can add the
 
 ## API changelog
 
+### 2.9.2 (December 1, 2026)
+
+- Deprecated form-encoded requests to `POST /books` in favor of `application/json`. ISBNdb will announce the removal date later.
+- Fixed form-encoded requests that dropped ISBN-10 values with a leading zero.
+
+### 2.9.1.1 (November 30, 2026)
+
+- Documented the values returned by `Book.binding`.
+
 ### 2.9.1 (November 19, 2026)
 
-- Added optional, nullable `genres` on books: genre labels ordered by relevance, with `Children` and `Young adult` identifying books for young readers. The field is absent when no genre can be derived.
-- The upstream changelog says up to three genres, while the field description says up to four. The OpenAPI schema has no `maxItems` constraint, and the client preserves the list without imposing a limit.
+- Added optional `genres` on books with up to four genre labels ordered by relevance. `Children` and `Young adult` identify books for young readers. The field is absent when ISBNdb cannot derive a genre.
 
 ### 2.9.0 (November 16, 2026)
 
@@ -152,11 +160,19 @@ Responses:
 
 Returns details for multiple ISBNs (plan limits apply).
 
-Request body:
-- Required: yes
-- Content types:
-- `application/json` -> `GetBooksMultipleRequest`
-- `application/x-www-form-urlencoded` -> `GetBooksMultipleRequest`
+The request body is required. Send `application/json` with the
+`GetBooksMultipleRequest` schema, which contains an `isbns` array of strings.
+
+```json
+{"isbns":["9780306406157","0141036141"]}
+```
+
+The deprecated `application/x-www-form-urlencoded` format uses one `isbns[]`
+field per ISBN, with the same plan limits as JSON. Its removal date is pending.
+
+```text
+isbns%5B%5D=9780306406157&isbns%5B%5D=0141036141
+```
 
 Responses:
 - `200`: `GetBooksMultipleResponse`
@@ -621,7 +637,7 @@ The `subjects` value is deprecated and will be removed in a future API version; 
 | `isbn` | string | yes | no | yes | - | Legacy ISBN-13 field |
 | `isbn13` | string | yes | no | no | - | ISBN-13 |
 | `isbn10` | string | no | yes | no | - | ISBN-10 if available |
-| `binding` | string | no | yes | no | - | Binding |
+| `binding` | string | no | yes | no | - | Binding or format of the book, such as `Hardcover`, `Paperback`, `eBook`, or `Audiobook` |
 | `publisher` | string | no | yes | no | - | Publisher |
 | `language` | string | no | yes | no | - | ISO 639-3 code; regional tags include `pt-br`, `fr-ca`, `zh-tw`, `es-419`; may be absent when no value is available |
 | `date_published` | string | yes | no | no | - | Publication date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`); partial dates are common |
@@ -640,10 +656,17 @@ The `subjects` value is deprecated and will be removed in a future API version; 
 | `authors` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | no | - | Authors |
 | `subjects` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | yes | - | Subjects; planned for removal; use `thema` |
 | `thema` | `array<ThemaEntry>` | no | yes | no | `null` | Thema subject codes and qualifiers; main subject first when one exists |
-| `genres` | `array<string>` | no | yes | no | `null` | Genre labels, most relevant first; `Children` and `Young adult` mark books for young readers; absent when no genre can be derived |
+| `genres` | `array<string>` | no | yes | no | `null` | Up to four genre labels, most relevant first. `Children` and `Young adult` mark books for young readers. The field is absent when ISBNdb cannot derive a genre. |
 | `reviews` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | yes | - | Legacy reviews |
 | `related` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | yes | - | Legacy related books |
 | `other_isbns` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | no | - | Other ISBNs |
+
+The documented `binding` values are `Hardcover`, `Paperback`,
+`Mass Market Paperback`, `Library Binding`, `Board book`, `Novelty book`,
+`Spiral-bound`, `Loose-leaf`, `Leather Bound`, `Pamphlet`, `Calendar`, `Diary`,
+`Map`, `Sheet music`, `Cards`, `Magazine`, `eBook`, `Printed Access Code`,
+`Audiobook`, `CD-Audio`, `Audio Cassette`, `CD-ROM`, `Video`, `Microform`, `Kit`,
+and `Merchandise`. ISBNdb may add values in future releases.
 
 `Book.genres` is exposed by the Dart client as `List<String>?`. Missing and null
 values decode to `null`; the returned list retains its order. Read `genres`

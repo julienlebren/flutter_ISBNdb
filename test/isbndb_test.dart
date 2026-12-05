@@ -185,17 +185,18 @@ void main() {
       expect(books.toJson(), isNot(contains('page_size')));
     });
 
-    test('Should send ISBN list payload for batch endpoint', () async {
+    test('Should send ISBN strings as JSON for the batch endpoint', () async {
       RequestOptions? options;
       final isbndb = _createClient(
         onRequestCallback: (requestOptions) => options = requestOptions,
       );
-      const isbns = ["9781092297370", "9781680506952"];
+      const isbns = ["9781092297370", "0141036141"];
 
       await isbndb.getBooksFromISBNs(isbns);
 
       expect(options, isNotNull);
       expect(options!.method.toUpperCase(), "POST");
+      expect(options!.contentType, Headers.jsonContentType);
       expect(options!.data, isA<Map<String, dynamic>>());
       expect((options!.data as Map<String, dynamic>)["isbns"], equals(isbns));
     });
