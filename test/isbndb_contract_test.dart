@@ -11,10 +11,10 @@ void main() {
       spec = _readJsonFile('api/upstream/isbndb-openapi.json');
     });
 
-    test('tracks ISBNdb OpenAPI 2.9.1', () {
+    test('tracks ISBNdb OpenAPI 2.9.2', () {
       final info = Map<String, dynamic>.from(spec['info'] as Map);
 
-      expect(info['version'], '2.9.1');
+      expect(info['version'], '2.9.2');
     });
 
     test('contains all public endpoints currently exposed by the package', () {
@@ -348,15 +348,18 @@ void main() {
       expect(limitedBy['enum'], containsAll(<String>['subject', 'key']));
     });
 
-    test('/books keeps POST body contract for ISBN batch lookup', () {
+    test('/books accepts ISBN strings in the JSON isbns field', () {
       final postOperation = _operation(spec, '/books', 'post');
       final requestBody = Map<String, dynamic>.from(
         postOperation['requestBody'] as Map,
       );
       final content = Map<String, dynamic>.from(requestBody['content'] as Map);
 
-      expect(content.keys, contains('application/json'));
-      expect(content.keys, contains('application/x-www-form-urlencoded'));
+      final json = content['application/json'] as Map;
+      expect(
+        json['schema'],
+        containsPair(r'$ref', '#/components/schemas/GetBooksMultipleRequest'),
+      );
 
       final requestSchema = _schema(spec, 'GetBooksMultipleRequest');
       final properties = Map<String, dynamic>.from(
@@ -365,9 +368,26 @@ void main() {
       final isbns = Map<String, dynamic>.from(properties['isbns'] as Map);
       final items = Map<String, dynamic>.from(isbns['items'] as Map);
 
+      expect(requestSchema['required'], contains('isbns'));
       expect(isbns['type'], 'array');
       expect(isbns['maxItems'], 1000);
       expect(items['type'], 'string');
+    });
+
+    test('/books deprecates form bodies with repeated isbns[] fields', () {
+      final postOperation = _operation(spec, '/books', 'post');
+      final requestBody = postOperation['requestBody'] as Map;
+      final content = requestBody['content'] as Map;
+      final form = content['application/x-www-form-urlencoded'] as Map;
+      final schema = form['schema'] as Map;
+      final properties = schema['properties'] as Map;
+      final isbns = properties['isbns[]'] as Map;
+
+      expect(schema['deprecated'], isTrue);
+      expect(schema['required'], ['isbns[]']);
+      expect(isbns['type'], 'array');
+      expect(isbns['maxItems'], 1000);
+      expect(isbns['items'], containsPair('type', 'string'));
     });
 
     test('/books/{query} documents its paginated response', () {

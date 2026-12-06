@@ -1,3 +1,7 @@
+## Unreleased
+
+- Aligned the bundled OpenAPI snapshot and documentation with ISBNdb API 2.9.2, including the deprecation of form-encoded `POST /books` requests, documented `Book.binding` values, and the corrected count of up to four genre labels.
+
 ## 2.7.0 - 2026-11-19
 
 - Added nullable `Book.genres` for ISBNdb's genre labels, preserving their relevance order. Missing or null values remain supported; read `genres` directly on the book while the existing 24-field callbacks remain compatible.

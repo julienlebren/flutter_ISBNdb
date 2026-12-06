@@ -71,9 +71,10 @@ Param | Description
 String isbn | an ISBN 10 or ISBN 13 in the Books database
 bool withPrices = false | indicate if shows Real Time Prices. Only with the Pro plan
 
-Books expose genre labels through `book.genres` (`List<String>?`), most relevant
-first. Labels such as `Children` and `Young adult` identify books for young
-readers. The value is `null` when the API omits genres or returns `null`.
+ISBNdb documents up to four genre labels per book. `book.genres` (`List<String>?`)
+lists the most relevant genres first. Labels such as `Children` and `Young adult`
+identify books for young readers. The value is `null` when the API omits genres
+or returns `null`.
 
 ```dart
 final book = await isbnDb.getBook("9781092297370");
@@ -85,6 +86,9 @@ final genres = book?.genres ?? <String>[];
 ```dart
 final books = isbnDb.getBooksFromISBNs(["9781092297370", "9781680506952"]);
 ```
+
+`getBooksFromISBNs` sends an `isbns` array as `application/json`. ISBNdb
+deprecated form-encoded requests to `POST /books` in API 2.9.2.
 
 This endpoint supports all plans with limits per request depending on your plan:
 - Academic: up to 10 ISBNs
@@ -451,7 +455,7 @@ titleLong | String | Long version of the title
 isbn | String | ISBN 
 isbn13 | String | New 13-digit ISBN
 deweyDecimal | String | Not documented in the official API
-binding | String | Not documented in the official API
+binding | String? | Binding or format, such as `Hardcover`, `Paperback`, `eBook`, or `Audiobook`
 publisher | String | The name of the publisher
 datePublished | DateTime | Date when the book was published. Partial dates are normalized to the first day of their period.
 edition | String | Deprecated string edition; use `editionNumber`
@@ -467,7 +471,7 @@ synopsys | String | Synopsys of the book
 authors | List<String> | List of the authors
 subjects | List<String> | Deprecated list of subjects; use `thema`
 thema | List<ThemaEntry>? | Thema subject codes and qualifiers; main subject first when present
-genres | List<String>? | Genre labels, most relevant first; `null` when omitted or returned as `null`
+genres | List<String>? | Up to four documented genre labels, most relevant first. The value is `null` when omitted or returned as `null`
 reviews | List<String> | Not documented in the official API
 prices | List<Merchant> | Real-time prices returned by `getBook` when `withPrices` is enabled and supported by the plan
 related | List<String> | Not documented in the official API
