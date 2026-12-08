@@ -1,11 +1,11 @@
-# ISBNdb API Documentation v2 (2.9.2)
+# ISBNdb API Documentation v2 (2.9.3)
 
 Source: `https://api2.isbndb.com/doc.json` (OpenAPI 3.0.0)
 
 ## API metadata
 
 - Title: `ISBNdb API Documentation v2`
-- Version: `2.9.2`
+- Version: `2.9.3`
 - Server: `https://api2.isbndb.com`
 - Security: `ApiKeyAuth` (`Authorization` header)
 
@@ -48,6 +48,11 @@ A zero patch is omitted, as in `2.9.0` rather than `2.9.0.0`.
 Clients should accept unknown response fields because minor releases can add them.
 
 ## API changelog
+
+### 2.9.3 (December 7, 2026)
+
+- Added `relation` to each `other_isbns` entry to identify how the two books are connected.
+- Updated `other_isbns` entries to allow `binding` to be null when the related book's binding is unknown.
 
 ### 2.9.2 (December 1, 2026)
 
@@ -471,6 +476,7 @@ Responses:
 | `SearchQueryFilters` | - | `isbn`, `isbn13`, `author`, `text`, `subject` (deprecated), `publisher`, `thema` |
 | `Point` | `x`, `y` | `x`, `y` |
 | `Price` | `condition`, `merchant`, `merchant_logo`, `merchant_logo_offset`, `shipping`, `price`, `total`, `link` | price row fields |
+| `RelatedIsbn` | `isbn`, `relation` | related book's ISBN-13, relationship and optional binding |
 | `Book` | `title`, `title_long`, `isbn`, `isbn13`, `date_published` | book metadata; prices are excluded |
 | `BookWithPrices` | inherited from `Book` | `Book` plus optional live `prices` |
 | `ThemaEntry` | `code`, `name`, `type`, `main` | book classification or qualifier |
@@ -628,6 +634,14 @@ The `subjects` value is deprecated and will be removed in a future API version; 
 | `amount` | number(float) | yes | no | no | - | Price amount, rounded to two decimal places |
 | `currency` | string | yes | no | no | - | ISO 4217 currency code |
 
+### `RelatedIsbn`
+
+| Field | Type | Required | Nullable | Deprecated | Default | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `isbn` | string | yes | no | no | - | Related book's ISBN-13 |
+| `binding` | string | no | yes | no | - | Related book's binding, null when unknown |
+| `relation` | string | yes | no | no | - | Another format of the same edition (`format`), a volume of a set (`volume`), the complete set (`set`), a translation (`translation`), another edition of the same work (`edition`), or an unspecified relationship (`related`) |
+
 ### `Book`
 
 | Field | Type | Required | Nullable | Deprecated | Default | Description |
@@ -659,7 +673,7 @@ The `subjects` value is deprecated and will be removed in a future API version; 
 | `genres` | `array<string>` | no | yes | no | `null` | Up to four genre labels, most relevant first. `Children` and `Young adult` mark books for young readers. The field is absent when ISBNdb cannot derive a genre. |
 | `reviews` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | yes | - | Legacy reviews |
 | `related` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | yes | - | Legacy related books |
-| `other_isbns` | `oneOf(array<nullable>, object<string,nullable>)` | no | yes | no | - | Other ISBNs |
+| `other_isbns` | `array<RelatedIsbn>` | no | yes | no | - | ISBNs of related books |
 
 The documented `binding` values are `Hardcover`, `Paperback`,
 `Mass Market Paperback`, `Library Binding`, `Board book`, `Novelty book`,

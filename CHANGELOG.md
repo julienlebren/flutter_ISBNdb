@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Aligned the bundled OpenAPI snapshot and documentation with ISBNdb API 2.9.3, which adds `relation` to `other_isbns` entries and allows a null `binding`.
 - Aligned the bundled OpenAPI snapshot and documentation with ISBNdb API 2.9.2, including the deprecation of form-encoded `POST /books` requests, documented `Book.binding` values, and the corrected count of up to four genre labels.
 
 ## 2.7.0 - 2026-11-19

@@ -11,10 +11,10 @@ void main() {
       spec = _readJsonFile('api/upstream/isbndb-openapi.json');
     });
 
-    test('tracks ISBNdb OpenAPI 2.9.2', () {
+    test('tracks ISBNdb OpenAPI 2.9.3', () {
       final info = Map<String, dynamic>.from(spec['info'] as Map);
 
-      expect(info['version'], '2.9.2');
+      expect(info['version'], '2.9.3');
     });
 
     test('contains all public endpoints currently exposed by the package', () {
@@ -479,6 +479,46 @@ void main() {
       );
       expect(errorProperties, contains('errorMessage'));
       expect(errorProperties, isNot(contains('error_message')));
+    });
+
+    test('documents related ISBNs with an optional nullable binding', () {
+      final book = _schema(spec, 'Book');
+      final bookProperties = Map<String, dynamic>.from(
+        book['properties'] as Map,
+      );
+      final otherIsbns = Map<String, dynamic>.from(
+        bookProperties['other_isbns'] as Map,
+      );
+
+      expect(otherIsbns['type'], 'array');
+      expect(otherIsbns['nullable'], isTrue);
+      expect(
+        otherIsbns['items'],
+        containsPair(r'$ref', '#/components/schemas/RelatedIsbn'),
+      );
+
+      final relatedIsbn = _schema(spec, 'RelatedIsbn');
+      final properties = Map<String, dynamic>.from(
+        relatedIsbn['properties'] as Map,
+      );
+      final relation = Map<String, dynamic>.from(properties['relation'] as Map);
+
+      expect(relatedIsbn['required'], unorderedEquals(['isbn', 'relation']));
+      expect(properties['isbn'], containsPair('type', 'string'));
+      expect(properties['binding'], containsPair('type', 'string'));
+      expect(properties['binding'], containsPair('nullable', true));
+      expect(relation['type'], 'string');
+      expect(
+        relation['enum'],
+        unorderedEquals([
+          'format',
+          'volume',
+          'set',
+          'translation',
+          'edition',
+          'related',
+        ]),
+      );
     });
 
     test('ErrorResponse documents optional machine-readable quota reasons', () {
